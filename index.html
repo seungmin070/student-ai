@@ -1,0 +1,2322 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FocusShield AI — 대학생 시험·과제 우선순위 및 번아웃 방어 비서</title>
+  <meta name="description" content="정성적 막막함과 피로도를 정량 지표로 변환하고 실시간 온라인 학습 자료 연동 및 번아웃 방어 모드를 제공하는 AI 대학생 학업 비서" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --bg-elevated: #ffffff;
+      --bg-subtle: #eef2f8;
+      --bg-hover: #e6ecf5;
+      --text: #111827;
+      --text-secondary: #4b5563;
+      --text-muted: #6b7280;
+      --border: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: rgba(79, 70, 229, 0.1);
+      --accent: #0ea5e9;
+      --safe: #10b981;
+      --safe-soft: rgba(16, 185, 129, 0.12);
+      --caution: #f59e0b;
+      --caution-soft: rgba(245, 158, 11, 0.14);
+      --risk: #f97316;
+      --risk-soft: rgba(249, 115, 22, 0.14);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.1);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --font: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans KR', sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0b1120;
+      --bg-elevated: #111827;
+      --bg-subtle: #1e293b;
+      --bg-hover: #273549;
+      --text: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border: #1f2937;
+      --primary: #6366f1;
+      --primary-hover: #818cf8;
+      --primary-soft: rgba(99, 102, 241, 0.16);
+      --accent: #38bdf8;
+      --safe: #34d399;
+      --safe-soft: rgba(52, 211, 153, 0.15);
+      --caution: #fbbf24;
+      --caution-soft: rgba(251, 191, 36, 0.15);
+      --risk: #fb923c;
+      --risk-soft: rgba(251, 146, 60, 0.16);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.16);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      min-height: 100vh;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    html[data-theme="dark"] .topbar {
+      background: rgba(17, 24, 39, 0.85);
+    }
+
+    .topbar-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .btn:hover { background: var(--bg-hover); transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: transparent;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+      border-color: transparent;
+    }
+    .btn-danger:hover { filter: brightness(1.08); }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .select-compact {
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Burnout Defense Alert Banner */
+    .defense-banner {
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      box-shadow: var(--shadow-sm);
+      transition: all 0.3s ease;
+    }
+
+    .defense-banner.active {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.12), rgba(249, 115, 22, 0.12));
+      border-color: rgba(239, 68, 68, 0.45);
+      box-shadow: 0 8px 26px rgba(239, 68, 68, 0.14);
+    }
+
+    .defense-banner-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      flex: 1;
+      min-width: 260px;
+    }
+
+    .defense-icon {
+      font-size: 28px;
+      line-height: 1;
+      margin-top: 2px;
+    }
+
+    .defense-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .defense-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .defense-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Top Bento Analytics Grid */
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.25fr 1.1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 1120px) {
+      .analytics-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 740px) {
+      .analytics-grid { grid-template-columns: 1fr; }
+      .container { padding: 16px; }
+      .topbar-inner { padding: 12px 16px; }
+    }
+
+    .card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Burnout Gauge Card */
+    .gauge-wrap {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 14px;
+    }
+
+    .gauge-svg-box {
+      position: relative;
+      width: 130px;
+      height: 110px;
+      flex-shrink: 0;
+    }
+
+    .gauge-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding-top: 16px;
+    }
+
+    .gauge-percent {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .gauge-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .burnout-metrics {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mini-stat {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+    }
+    .mini-stat span:first-child { color: var(--text-muted); }
+    .mini-stat strong { font-weight: 700; }
+
+    .fatigue-box {
+      background: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+
+    .fatigue-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .range-slider {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .fatigue-scale {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Priority Chart Card */
+    .chart-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      max-height: 225px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .chart-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .chart-row-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .chart-row-title {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 70%;
+    }
+
+    .bar-track {
+      height: 10px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .bar-seg-urgency { background: #ef4444; transition: width 0.35s ease; }
+    .bar-seg-impact { background: #4f46e5; transition: width 0.35s ease; }
+    .bar-seg-friction { background: #f59e0b; transition: width 0.35s ease; }
+
+    .chart-legend {
+      display: flex;
+      gap: 14px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+
+    /* Pomodoro Timer & Schedule Card */
+    .pomo-box {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+
+    .pomo-display {
+      flex: 1;
+    }
+
+    .pomo-time {
+      font-size: 32px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .pomo-mode-tag {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+    .pomo-mode-tag.rest {
+      background: var(--safe-soft);
+      color: var(--safe);
+    }
+
+    .pomo-controls {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pomo-schedule {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 118px;
+      overflow-y: auto;
+    }
+
+    .pomo-slot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: var(--bg-subtle);
+    }
+    .pomo-slot.break {
+      background: var(--safe-soft);
+      color: var(--safe);
+      font-weight: 600;
+    }
+
+    /* Main Workspace Split */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.95fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1060px) {
+      .workspace-grid { grid-template-columns: 1fr; }
+    }
+
+    .left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Form Grid */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field.full { grid-column: 1 / -1; }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .input, .select {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.18s;
+    }
+    .input:focus, .select:focus {
+      border-color: var(--primary);
+    }
+
+    .quick-dates {
+      display: flex;
+      gap: 6px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+
+    .chip-btn {
+      padding: 3px 9px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      cursor: pointer;
+    }
+    .chip-btn:hover { background: var(--bg-hover); }
+
+    /* Qualitative Dread Selector */
+    .dread-options {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .dread-radio { display: none; }
+    .dread-label {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 10px 8px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+      transition: all 0.18s;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .dread-label span.sub {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .dread-radio:checked + .dread-label {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    /* Task Cards */
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .task-card {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      background: var(--bg-elevated);
+      transition: all 0.2s ease;
+      cursor: pointer;
+      position: relative;
+    }
+    .task-card:hover {
+      border-color: var(--primary);
+      box-shadow: var(--shadow-md);
+    }
+    .task-card.selected {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+    .task-card.completed {
+      opacity: 0.58;
+      background: var(--bg-subtle);
+    }
+    .task-card.completed .task-name {
+      text-decoration: line-through;
+    }
+
+    .task-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .task-title-group {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .rank-badge {
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--primary);
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .rank-badge.rank-1 { background: linear-gradient(135deg, #ef4444, #f97316); }
+    .rank-badge.rank-2 { background: linear-gradient(135deg, #4f46e5, #6366f1); }
+
+    .task-name {
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .task-tags {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 5px;
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+    }
+    .tag-dday { background: var(--danger-soft); color: var(--danger); }
+    .tag-dday.normal { background: var(--primary-soft); color: var(--primary); }
+    .tag-dread-high { background: var(--danger-soft); color: var(--danger); }
+    .tag-dread-mid { background: var(--caution-soft); color: var(--caution); }
+    .tag-dread-low { background: var(--safe-soft); color: var(--safe); }
+
+    .priority-score-pill {
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .priority-score-num {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--primary);
+      line-height: 1;
+    }
+    .priority-score-label {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .task-metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+    }
+    @media (max-width: 560px) {
+      .task-metrics-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .metric-cell {
+      display: flex;
+      flex-direction: column;
+    }
+    .metric-cell span {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .metric-cell strong {
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+
+    .defense-tip-inline {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--risk-soft);
+      border-left: 3px solid var(--risk);
+      font-size: 12.5px;
+      color: var(--text);
+    }
+
+    .task-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .task-actions-left, .task-actions-right {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Right Column: Real-Time Online Reference & AI Strategy Panel */
+    .ai-panel {
+      position: sticky;
+      top: 78px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @media (max-width: 1060px) {
+      .ai-panel { position: static; }
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--safe-soft);
+      color: var(--safe);
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: pulse 1.6s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+    }
+
+    .search-bar-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .strategy-box {
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      background: var(--primary-soft);
+      border: 1px solid rgba(79, 70, 229, 0.22);
+      font-size: 13px;
+    }
+
+    .strategy-box h4 {
+      font-size: 13.5px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .strategy-steps {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    .prompt-box {
+      background: var(--bg-elevated);
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .ref-section-title {
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .ref-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ref-item {
+      display: block;
+      text-decoration: none;
+      padding: 11px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      transition: all 0.18s;
+    }
+    .ref-item:hover {
+      border-color: var(--primary);
+      background: var(--bg-subtle);
+      transform: translateY(-1px);
+    }
+
+    .ref-item-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 3px;
+    }
+
+    .ref-item-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .ref-item-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .quick-links-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .ext-link-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-decoration: none;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      transition: all 0.18s;
+    }
+    .ext-link-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--bg-hover);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      max-width: 640px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    .formula-block {
+      background: var(--bg-subtle);
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      margin-bottom: 10px;
+    }
+    .formula-block strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--primary);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #111827;
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 120;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+      font-size: 13.5px;
+    }
+
+    .loading-shimmer {
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      font-size: 12.5px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">FS</div>
+        <div>
+          <div class="brand-title">FocusShield AI</div>
+          <div class="brand-sub">대학생 시험·과제 정량 우선순위 &amp; 번아웃 방어 비서</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span id="topStatusPill" class="pill-status">계산 중...</span>
+
+        <select id="presetSelect" class="select-compact" aria-label="시나리오 프리셋">
+          <option value="">시나리오 불러오기...</option>
+          <option value="burnout">🔥 기말고사 직전 (번아웃 경보 테스트)</option>
+          <option value="caution">⚡ 과제 몰림 주간 (주의 단계)</option>
+          <option value="safe">🌿 학기 중 평온 (안전 단계)</option>
+          <option value="clear">🗑️ 전체 초기화</option>
+        </select>
+
+        <button class="btn" id="openFormulaBtn" type="button">📐 정량화 산식</button>
+        <button class="btn" id="themeToggleBtn" type="button" aria-label="테마 전환">🌙 다크 모드</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Burnout Defense Dynamic Banner -->
+    <section id="defenseBanner" class="defense-banner" aria-live="polite">
+      <div class="defense-banner-left">
+        <div id="defenseIcon" class="defense-icon">🛡️</div>
+        <div>
+          <div class="defense-title" id="defenseTitle">번아웃 상태 모니터링 중</div>
+          <div class="defense-desc" id="defenseDesc">현재 학업 부하량과 피로도를 실시간 분석하고 있습니다.</div>
+        </div>
+      </div>
+      <div class="defense-actions">
+        <button id="toggleMinDefenseBtn" class="btn" type="button">🎯 최소 방어선 모드: OFF</button>
+        <button id="quickRestBtn" class="btn btn-primary" type="button">☕ 5분 강제 휴식 시작</button>
+      </div>
+    </section>
+
+    <!-- Top Analytics & Timer Bento Grid -->
+    <section class="analytics-grid">
+      <!-- 1. Burnout Risk & Fatigue Card -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">🧠 번아웃 위험 지수</div>
+            <div class="card-subtitle">누적 과제 + 막막함 + 피로도 종합</div>
+          </div>
+          <span id="burnoutGradeBadge" class="pill-status">안전</span>
+        </div>
+
+        <div class="gauge-wrap">
+          <div class="gauge-svg-box">
+            <svg viewBox="0 0 130 110" width="130" height="110">
+              <path d="M 18 92 A 50 50 0 1 1 112 92" fill="none" stroke="var(--bg-subtle)" stroke-width="12" stroke-linecap="round" />
+              <path id="gaugeArc" d="M 18 92 A 50 50 0 1 1 112 92" fill="none" stroke="var(--safe)" stroke-width="12" stroke-linecap="round" stroke-dasharray="230" stroke-dashoffset="230" style="transition: stroke-dashoffset 0.5s ease, stroke 0.3s ease;" />
+            </svg>
+            <div class="gauge-center">
+              <div id="burnoutPercentText" class="gauge-percent">0%</div>
+              <div id="burnoutTierText" class="gauge-label">안전</div>
+            </div>
+          </div>
+
+          <div class="burnout-metrics">
+            <div class="mini-stat"><span>남은 과제/시험</span><strong id="statActiveCount">0건</strong></div>
+            <div class="mini-stat"><span>총 권장 집중시간</span><strong id="statTotalHours">0분</strong></div>
+            <div class="mini-stat"><span>평균 정서적 막막함</span><strong id="statAvgDread">0점</strong></div>
+            <div class="mini-stat"><span>방어 모드 기준</span><strong>70% 이상</strong></div>
+          </div>
+        </div>
+
+        <div class="fatigue-box">
+          <div class="fatigue-header">
+            <span>현재 나의 피로도 (정성 입력)</span>
+            <span id="fatigueValueBadge" style="color: var(--primary);">5 / 10점</span>
+          </div>
+          <input id="fatigueSlider" class="range-slider" type="range" min="1" max="10" value="5" aria-label="현재 피로도 점수" />
+          <div class="fatigue-scale">
+            <span>1 (상쾌함)</span>
+            <span>5 (보통)</span>
+            <span>10 (탈진 직전)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Priority Matrix Bar Visualization -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">📊 과제별 정량 지수 시각화</div>
+            <div class="card-subtitle">긴급도 · 학점 영향력 · 막막함 기여도 비교</div>
+          </div>
+        </div>
+
+        <div id="priorityChartContainer" class="chart-bars"></div>
+
+        <div class="chart-legend">
+          <span><i class="legend-dot" style="background:#ef4444;"></i>긴급도 (45%)</span>
+          <span><i class="legend-dot" style="background:#4f46e5;"></i>학점 영향력 (35%)</span>
+          <span><i class="legend-dot" style="background:#f59e0b;"></i>정서적 막막함 (20%)</span>
+        </div>
+      </div>
+
+      <!-- 3. Pomodoro Timer & Optimal Time Allocation -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">⏱️ 뽀모도로 방어 타이머</div>
+            <div id="pomoActiveTaskLabel" class="card-subtitle">대기 중인 작업 없음</div>
+          </div>
+          <button id="soundToggleBtn" class="btn btn-sm" type="button" title="알림음 켜기/끄기">🔔 소리 ON</button>
+        </div>
+
+        <div class="pomo-box">
+          <div class="pomo-display">
+            <span id="pomoModeTag" class="pomo-mode-tag">집중 모드 · 25분</span>
+            <div id="pomoTimerText" class="pomo-time">25:00</div>
+            <div class="pomo-controls">
+              <button id="pomoStartBtn" class="btn btn-primary btn-sm" type="button">▶ 시작</button>
+              <button id="pomoPauseBtn" class="btn btn-sm" type="button">⏸ 일시정지</button>
+              <button id="pomoResetBtn" class="btn btn-sm" type="button">↺ 초기화</button>
+              <button id="pomoSwitchModeBtn" class="btn btn-sm" type="button">☕ 5분 휴식 전환</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="font-size:12px; font-weight:700; color:var(--text-secondary); margin-bottom:6px;">
+          📅 AI 권장 오늘의 집중/휴식 배분표
+        </div>
+        <div id="pomoScheduleList" class="pomo-schedule"></div>
+      </div>
+    </section>
+
+    <!-- Main Workspace Split -->
+    <section class="workspace-grid">
+      <!-- Left: Add Task + Ranked Priority List -->
+      <div class="left-col">
+        <!-- Input Form -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">➕ 새 시험·과제 등록 (정성 데이터 입력)</div>
+              <div class="card-subtitle">막막한 기분을 입력하면 AI가 객관적 우선순위와 시간으로 변환합니다.</div>
+            </div>
+          </div>
+
+          <form id="taskForm" class="form-grid">
+            <div class="field full">
+              <label for="taskTitle">과제 / 시험명</label>
+              <input id="taskTitle" class="input" type="text" placeholder="예: 운영체제 데드락 기말고사, 심리학 논문 비평 레포트" required />
+            </div>
+
+            <div class="field">
+              <label for="taskSubjectType">과목 특성</label>
+              <select id="taskSubjectType" class="select">
+                <option value="전공필수">전공필수 (가중치 1.25x)</option>
+                <option value="전공선택">전공선택 (가중치 1.10x)</option>
+                <option value="교양">교양 (가중치 0.85x)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="taskCategory">유형</label>
+              <select id="taskCategory" class="select">
+                <option value="시험">📝 시험</option>
+                <option value="레포트">📄 개인 과제 / 레포트</option>
+                <option value="팀플">👥 팀 프로젝트</option>
+                <option value="발표">🎤 발표 / 실습</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="taskDeadline">마감일 (D-Day 자동 계산)</label>
+              <input id="taskDeadline" class="input" type="date" required />
+              <div class="quick-dates">
+                <button type="button" class="chip-btn" data-offset="1">내일 (D-1)</button>
+                <button type="button" class="chip-btn" data-offset="3">3일 뒤 (D-3)</button>
+                <button type="button" class="chip-btn" data-offset="7">일주일 뒤 (D-7)</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="taskWeight">성적 배점 비중 (%): <strong id="weightDisplay" style="color:var(--primary);">30%</strong></label>
+              <input id="taskWeight" class="range-slider" type="range" min="5" max="100" step="5" value="30" style="margin-top:10px;" />
+              <div class="fatigue-scale"><span>5%</span><span>50%</span><span>100%</span></div>
+            </div>
+
+            <div class="field full">
+              <label>지금 이 과제/시험이 얼마나 막막하고 어려운가요? (정성적 감정)</label>
+              <div class="dread-options">
+                <div>
+                  <input class="dread-radio" type="radio" name="dreadLevel" id="dreadHigh" value="매우 막막함" checked />
+                  <label class="dread-label" for="dreadHigh">
+                    😰 매우 막막함
+                    <span class="sub">시작조차 엄두 안 남</span>
+                  </label>
+                </div>
+                <div>
+                  <input class="dread-radio" type="radio" name="dreadLevel" id="dreadMid" value="보통" />
+                  <label class="dread-label" for="dreadMid">
+                    😐 보통
+                    <span class="sub">시간 쓰면 해결 가능</span>
+                  </label>
+                </div>
+                <div>
+                  <input class="dread-radio" type="radio" name="dreadLevel" id="dreadLow" value="할 만함" />
+                  <label class="dread-label" for="dreadLow">
+                    🙂 할 만함
+                    <span class="sub">방향이 잡혀 있음</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="field full" style="margin-top:4px;">
+              <button class="btn btn-primary" type="submit" style="width:100%; padding:11px;">
+                ⚡ 정량화 분석 및 우선순위 리스트에 추가
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Prioritized Task List -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">🏆 AI 종합 실행 우선순위 (1순위~N순위)</div>
+              <div class="card-subtitle">항목을 클릭하면 오른쪽 실시간 온라인 학습 자료 패널과 연동됩니다.</div>
+            </div>
+            <label style="font-size:12px; display:flex; align-items:center; gap:6px; cursor:pointer;">
+              <input type="checkbox" id="hideCompletedCheck" /> 완료 항목 숨기기
+            </label>
+          </div>
+
+          <div id="taskListContainer" class="task-list"></div>
+        </div>
+      </div>
+
+      <!-- Right: AI Online Real-Time Learning Resources & Strategy Panel -->
+      <aside class="ai-panel">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">🌐 AI 실시간 온라인 학습·자료 연동</div>
+              <div id="selectedTaskContext" class="card-subtitle">과제를 선택하면 관련 개념과 논문을 실시간 탐색합니다.</div>
+            </div>
+            <span id="onlineStatusBadge" class="live-badge"><span class="pulse-dot"></span>실시간 연동 대기</span>
+          </div>
+
+          <!-- Search Query Editor -->
+          <div class="search-bar-row" style="margin-bottom:14px;">
+            <input id="resourceQueryInput" class="input" type="text" placeholder="핵심 키워드 (예: 운영체제 데드락, 인지부조화)" />
+            <button id="refreshResourcesBtn" class="btn btn-primary" type="button" style="flex-shrink:0;">🔍 실시간 탐색</button>
+          </div>
+
+          <!-- AI Strategy & Prompt Box -->
+          <div id="aiStrategyContainer" class="strategy-box" style="margin-bottom:16px;">
+            <h4>🤖 AI 맞춤 공략 전략</h4>
+            <p style="color:var(--text-muted); font-size:12.5px;">왼쪽 리스트에서 과제나 시험을 선택해 주세요.</p>
+          </div>
+
+          <!-- Live Wikipedia Concept Summary -->
+          <div style="margin-bottom:16px;">
+            <div class="ref-section-title">
+              <span>📖 실시간 개념 요약 (Wikipedia API)</span>
+              <span id="wikiCountTag" class="card-subtitle"></span>
+            </div>
+            <div id="wikiResultsContainer" class="ref-list">
+              <div class="loading-shimmer">항목을 선택하면 실시간 백과사전 개념을 불러옵니다.</div>
+            </div>
+          </div>
+
+          <!-- Live OpenAlex Academic Papers -->
+          <div style="margin-bottom:16px;">
+            <div class="ref-section-title">
+              <span>🎓 실시간 학술 논문·레퍼런스 (OpenAlex API)</span>
+              <span id="paperCountTag" class="card-subtitle"></span>
+            </div>
+            <div id="paperResultsContainer" class="ref-list">
+              <div class="loading-shimmer">항목을 선택하면 피인용 순 학술 자료를 실시간 조회합니다.</div>
+            </div>
+          </div>
+
+          <!-- One-Click Smart Platform Links -->
+          <div>
+            <div class="ref-section-title">
+              <span>🚀 플랫폼별 맞춤 검색 쿼리 바로가기</span>
+            </div>
+            <div id="quickLinksContainer" class="quick-links-grid"></div>
+          </div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <!-- Formula Transparency Modal -->
+  <div id="formulaModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="formulaModalTitle">
+    <div class="modal-card">
+      <div class="card-header">
+        <div id="formulaModalTitle" class="card-title">📐 정성적 감정의 정량화 산식 (100점 기준)</div>
+        <button id="closeFormulaBtn" class="btn btn-sm" type="button">✕ 닫기</button>
+      </div>
+
+      <div class="formula-block">
+        <strong>1. 긴급도 지수 (Urgency Score, 0~100점)</strong>
+        D-Day 임박도에 따른 비선형 가중치 적용: D-0 이하(100점), D-1(95점), D-2(88점), D-3(80점), D-4~7(74~56점), D-8 이후 점진 감쇠(최소 10점).
+      </div>
+      <div class="formula-block">
+        <strong>2. 학점 영향력 지수 (Impact Score, 0~100점)</strong>
+        <code>clamp(10, 100, (배점비중% × 1.6 + 10) × 과목가중치)</code><br />
+        과목 가중치: 전공필수(1.25) · 전공선택(1.10) · 교양(0.85)
+      </div>
+      <div class="formula-block">
+        <strong>3. 정서적 막막함 점수 (Emotional Friction Score)</strong>
+        정성적 입력을 정량 지표로 변환: <b>매우 막막함(90점, 소요시간 1.45배)</b> · <b>보통(55점, 1.10배)</b> · <b>할 만함(25점, 0.85배)</b>
+      </div>
+      <div class="formula-block">
+        <strong>4. 번아웃 위험 지수 (Burnout Risk %, 0~100%)</strong>
+        <code>피로도(1~10 × 10) × 40% + 누적부하압력(과제수·평균긴급도) × 35% + 평균막막함밀도 × 25%</code><br />
+        등급: 안전(0~39%) · 주의(40~69%) · <b>위험(70~84%, 방어모드 발동)</b> · <b>번아웃 경보(85~100%, 강력 방어)</b>
+      </div>
+      <div class="formula-block">
+        <strong>5. 종합 실행 우선순위 &amp; 권장 시간</strong>
+        <code>종합점수 = 긴급도(45%) + 학점영향력(35%) + 막막함가중(20%)</code><br />
+        최소 방어선 모드 활성화 시 핵심 배점 구간에 집중해 권장 투입 시간을 약 35% 경량화합니다.
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ========================
+         1. State & Constants
+      ======================== */
+      const STORAGE_KEY = 'focusshield_ai_state_v1';
+
+      const SUBJECT_WEIGHTS = {
+        '전공필수': 1.25,
+        '전공선택': 1.10,
+        '교양': 0.85
+      };
+
+      const DREAD_CONFIG = {
+        '매우 막막함': { score: 90, timeMult: 1.45, tagClass: 'tag-dread-high', emoji: '😰' },
+        '보통':       { score: 55, timeMult: 1.10, tagClass: 'tag-dread-mid',  emoji: '😐' },
+        '할 만함':    { score: 25, timeMult: 0.85, tagClass: 'tag-dread-low',  emoji: '🙂' }
+      };
+
+      let state = {
+        theme: 'light',
+        fatigue: 8,
+        minDefenseOverride: false,
+        selectedTaskId: null,
+        hideCompleted: false,
+        tasks: []
+      };
+
+      // Pomodoro Timer State
+      let pomo = {
+        mode: 'focus', // 'focus' | 'rest'
+        secondsLeft: 25 * 60,
+        running: false,
+        intervalId: null,
+        soundOn: true,
+        linkedTaskId: null
+      };
+
+      /* ========================
+         2. Date & Math Helpers
+      ======================== */
+      function getLocalDateStr(offsetDays = 0) {
+        const d = new Date();
+        d.setHours(0, 0, 0, 0);
+        d.setDate(d.getDate() + offsetDays);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function calcDDay(deadlineStr) {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const parts = deadlineStr.split('-').map(Number);
+        const target = new Date(parts[0], parts[1] - 1, parts[2]);
+        target.setHours(0, 0, 0, 0);
+        return Math.round((target - today) / 86400000);
+      }
+
+      function formatDDay(dDay) {
+        if (dDay < 0) return `D+${Math.abs(dDay)} (지남)`;
+        if (dDay === 0) return 'D-Day (오늘)';
+        return `D-${dDay}`;
+      }
+
+      function clamp(min, max, val) {
+        return Math.max(min, Math.min(max, val));
+      }
+
+      /* ========================
+         3. Quantitative Engine
+      ======================== */
+      function calcUrgencyScore(dDay) {
+        if (dDay <= 0) return 100;
+        if (dDay === 1) return 95;
+        if (dDay === 2) return 88;
+        if (dDay === 3) return 80;
+        if (dDay <= 7) return Math.round(80 - (dDay - 3) * 6);
+        if (dDay <= 14) return Math.round(56 - (dDay - 7) * 3.5);
+        return Math.max(10, Math.round(31 - (dDay - 14) * 1.2));
+      }
+
+      function calcImpactScore(weightPct, subjectType) {
+        const subjFactor = SUBJECT_WEIGHTS[subjectType] || 1.0;
+        const base = weightPct > 0 ? Math.min(100, weightPct * 1.6 + 10) : 10;
+        return Math.round(clamp(10, 100, base * subjFactor));
+      }
+
+      function analyzeTask(task, useMinDefense) {
+        const dDay = calcDDay(task.deadline);
+        const urgency = calcUrgencyScore(dDay);
+        const impact = calcImpactScore(task.weight, task.subjectType);
+        const dreadInfo = DREAD_CONFIG[task.dreadLevel] || DREAD_CONFIG['보통'];
+        const friction = dreadInfo.score;
+
+        const priorityScore = Math.round(urgency * 0.45 + impact * 0.35 + friction * 0.20);
+
+        // Base minutes mapped to 25-min Pomodoro units
+        const rawMinutes = (35 + impact * 0.75) * dreadInfo.timeMult;
+        let recommendedMinutes = Math.max(25, Math.round(rawMinutes / 25) * 25);
+        recommendedMinutes = Math.min(200, recommendedMinutes);
+
+        const defenseMinutes = Math.max(25, Math.round((recommendedMinutes * 0.65) / 25) * 25);
+        const effectiveMinutes = useMinDefense ? defenseMinutes : recommendedMinutes;
+        const pomodoros = Math.max(1, Math.round(effectiveMinutes / 25));
+
+        return {
+          ...task,
+          dDay,
+          urgency,
+          impact,
+          friction,
+          priorityScore,
+          recommendedMinutes,
+          defenseMinutes,
+          effectiveMinutes,
+          pomodoros
+        };
+      }
+
+      function calcBurnoutMetrics(analyzedTasks, fatigue) {
+        const active = analyzedTasks.filter(t => !t.completed);
+        const fatigueScore = fatigue * 10;
+
+        if (active.length === 0) {
+          const risk = Math.round(fatigue * 2.5);
+          return {
+            risk,
+            tier: getBurnoutTier(risk),
+            activeCount: 0,
+            totalMinutes: 0,
+            avgDread: 0
+          };
+        }
+
+        const avgUrgency = active.reduce((s, t) => s + t.urgency, 0) / active.length;
+        const avgFriction = active.reduce((s, t) => s + t.friction, 0) / active.length;
+        const hasImminentDread = active.some(t => t.dreadLevel === '매우 막막함' && t.dDay <= 2);
+
+        const loadPressure = Math.min(100, active.length * 14 + avgUrgency * 0.45);
+        const dreadDensity = Math.min(100, avgFriction + (hasImminentDread ? 10 : 0));
+
+        const risk = Math.round(clamp(0, 100, fatigueScore * 0.40 + loadPressure * 0.35 + dreadDensity * 0.25));
+        const totalMinutes = active.reduce((s, t) => s + t.effectiveMinutes, 0);
+
+        return {
+          risk,
+          tier: getBurnoutTier(risk),
+          activeCount: active.length,
+          totalMinutes,
+          avgDread: Math.round(avgFriction)
+        };
+      }
+
+      function getBurnoutTier(risk) {
+        if (risk >= 85) return { label: '번아웃 경보', color: 'var(--danger)', soft: 'var(--danger-soft)', isDefense: true };
+        if (risk >= 70) return { label: '위험', color: 'var(--risk)', soft: 'var(--risk-soft)', isDefense: true };
+        if (risk >= 40) return { label: '주의', color: 'var(--caution)', soft: 'var(--caution-soft)', isDefense: false };
+        return { label: '안전', color: 'var(--safe)', soft: 'var(--safe-soft)', isDefense: false };
+      }
+
+      /* ========================
+         4. Presets & Persistence
+      ======================== */
+      function buildPreset(type) {
+        if (type === 'burnout') {
+          return {
+            fatigue: 8,
+            minDefenseOverride: false,
+            tasks: [
+              { id: 't1', title: '운영체제 데드락·가상메모리 기말고사', subjectType: '전공필수', category: '시험', deadline: getLocalDateStr(2), weight: 45, dreadLevel: '매우 막막함', completed: false },
+              { id: 't2', title: '데이터베이스 정규화 설계 팀 프로젝트', subjectType: '전공필수', category: '팀플', deadline: getLocalDateStr(3), weight: 30, dreadLevel: '매우 막막함', completed: false },
+              { id: 't3', title: '현대사회와 미디어 비평 에세이', subjectType: '교양', category: '레포트', deadline: getLocalDateStr(4), weight: 25, dreadLevel: '보통', completed: false },
+              { id: 't4', title: '인공지능 개론 신경망 역전파 요약 발표', subjectType: '전공선택', category: '발표', deadline: getLocalDateStr(6), weight: 20, dreadLevel: '할 만함', completed: false }
+            ]
+          };
+        }
+        if (type === 'caution') {
+          return {
+            fatigue: 6,
+            minDefenseOverride: false,
+            tasks: [
+              { id: 't10', title: '소프트웨어 공학 UML 다이어그램 과제', subjectType: '전공필수', category: '레포트', deadline: getLocalDateStr(3), weight: 25, dreadLevel: '보통', completed: false },
+              { id: 't11', title: '경영학 원론 마케팅 사례 분석', subjectType: '교양', category: '발표', deadline: getLocalDateStr(5), weight: 20, dreadLevel: '보통', completed: false },
+              { id: 't12', title: '알고리즘 동적계획법 문제풀이', subjectType: '전공선택', category: '시험', deadline: getLocalDateStr(8), weight: 35, dreadLevel: '매우 막막함', completed: false }
+            ]
+          };
+        }
+        if (type === 'safe') {
+          return {
+            fatigue: 2,
+            minDefenseOverride: false,
+            tasks: [
+              { id: 't20', title: '인지심리학 기억과 학습 퀴즈 준비', subjectType: '교양', category: '시험', deadline: getLocalDateStr(8), weight: 15, dreadLevel: '할 만함', completed: false },
+              { id: 't21', title: '자료구조 트리 순회 실습 코드 제출', subjectType: '전공필수', category: '레포트', deadline: getLocalDateStr(12), weight: 20, dreadLevel: '할 만함', completed: false }
+            ]
+          };
+        }
+        return { fatigue: 4, minDefenseOverride: false, tasks: [] };
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) { /* ignore storage quota errors */ }
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.tasks)) {
+              state = { ...state, ...parsed };
+              return;
+            }
+          }
+        } catch (e) { /* fallback to preset */ }
+        const preset = buildPreset('burnout');
+        state.fatigue = preset.fatigue;
+        state.tasks = preset.tasks;
+        state.selectedTaskId = preset.tasks[0]?.id || null;
+      }
+
+      /* ========================
+         5. Keyword Extraction & Real-time Online APIs
+      ======================== */
+      const STOP_WORDS = ['기말고사', '중간고사', '과제', '레포트', '리포트', '프로젝트', '팀플', '발표', '실습', '시험', '퀴즈', '에세이', '요약', '준비', '정리', '제출', '설계', '비평', '분석', '문제풀이', '개론', '원론'];
+
+      function extractSearchKeyword(title) {
+        if (!title) return '';
+        let cleaned = title.replace(/[·,/()[\]]/g, ' ');
+        STOP_WORDS.forEach(w => {
+          cleaned = cleaned.replace(new RegExp(w, 'g'), ' ');
+        });
+        cleaned = cleaned.replace(/\s+/g, ' ').trim();
+        return cleaned || title.trim();
+      }
+
+      let currentFetchId = 0;
+
+      async function fetchOnlineResources(query, taskObj) {
+        const cleanQuery = (query || '').trim();
+        if (!cleanQuery) return;
+
+        const fetchId = ++currentFetchId;
+        const statusBadge = document.getElementById('onlineStatusBadge');
+        const wikiBox = document.getElementById('wikiResultsContainer');
+        const paperBox = document.getElementById('paperResultsContainer');
+        const wikiCount = document.getElementById('wikiCountTag');
+        const paperCount = document.getElementById('paperCountTag');
+
+        statusBadge.innerHTML = '<span class="pulse-dot"></span>실시간 API 조회 중...';
+        statusBadge.style.background = 'var(--primary-soft)';
+        statusBadge.style.color = 'var(--primary)';
+
+        wikiBox.innerHTML = '<div class="loading-shimmer">Wikipedia 실시간 개념 검색 중...</div>';
+        paperBox.innerHTML = '<div class="loading-shimmer">OpenAlex 학술 논문 데이터베이스 검색 중...</div>';
+        wikiCount.textContent = '';
+        paperCount.textContent = '';
+
+        renderQuickLinks(cleanQuery);
+        if (taskObj) renderAIStrategy(taskObj, cleanQuery);
+
+        const encoded = encodeURIComponent(cleanQuery);
+
+        // Parallel fetch: Korean Wikipedia -> fallback English Wikipedia, and OpenAlex Academic Papers
+        const wikiPromise = fetch(`https://ko.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encoded}&utf8=&format=json&origin=*&srlimit=3`)
+          .then(r => r.json())
+          .then(async data => {
+            const hits = data?.query?.search || [];
+            if (hits.length > 0) return { lang: 'ko', hits };
+            const enRes = await fetch(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encoded}&utf8=&format=json&origin=*&srlimit=3`);
+            const enData = await enRes.json();
+            return { lang: 'en', hits: enData?.query?.search || [] };
+          });
+
+        const paperPromise = fetch(`https://api.openalex.org/works?search=${encoded}&per-page=3&sort=cited_by_count:desc`)
+          .then(r => r.json())
+          .then(data => data?.results || []);
+
+        const [wikiRes, paperRes] = await Promise.allSettled([wikiPromise, paperPromise]);
+        if (fetchId !== currentFetchId) return; // stale request guard
+
+        let anyOnlineSuccess = false;
+
+        // Render Wikipedia results
+        if (wikiRes.status === 'fulfilled' && wikiRes.value.hits.length > 0) {
+          anyOnlineSuccess = true;
+          const { lang, hits } = wikiRes.value;
+          wikiCount.textContent = `${hits.length}건 (${lang.toUpperCase()})`;
+          wikiBox.innerHTML = hits.map(item => {
+            const snippet = item.snippet.replace(/<[^>]+>/g, '');
+            const url = `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(item.title.replace(/ /g, '_'))}`;
+            return `
+              <a class="ref-item" href="${url}" target="_blank" rel="noopener noreferrer">
+                <div class="ref-item-title">📘 ${escapeHtml(item.title)}</div>
+                <div class="ref-item-desc">${escapeHtml(snippet)}...</div>
+                <div class="ref-item-meta">${lang === 'ko' ? '한국어 위키백과' : 'Wikipedia (EN)'} · 원문 보기 ↗</div>
+              </a>
+            `;
+          }).join('');
+        } else if (wikiRes.status === 'fulfilled') {
+          anyOnlineSuccess = true;
+          wikiCount.textContent = '0건';
+          wikiBox.innerHTML = `<div class="loading-shimmer">검색어 "${escapeHtml(cleanQuery)}"에 대한 위키 문서가 없습니다. 핵심 단어 1~2개로 줄여 다시 검색해 보세요.</div>`;
+        } else {
+          wikiBox.innerHTML = `<div class="loading-shimmer">오프라인 또는 네트워크 제한으로 Wikipedia 실시간 연동에 실패했습니다. 아래 외부 검색 링크를 이용해 주세요.</div>`;
+        }
+
+        // Render OpenAlex Academic Paper results
+        if (paperRes.status === 'fulfilled' && paperRes.value.length > 0) {
+          anyOnlineSuccess = true;
+          const papers = paperRes.value;
+          paperCount.textContent = `상위 ${papers.length}편`;
+          paperBox.innerHTML = papers.map(work => {
+            const authors = (work.authorships || []).slice(0, 2).map(a => a.author?.display_name).filter(Boolean).join(', ');
+            const year = work.publication_year || '연도 미상';
+            const cites = work.cited_by_count ?? 0;
+            const url = work.doi || work.primary_location?.landing_page_url || work.id || `https://scholar.google.com/scholar?q=${encoded}`;
+            return `
+              <a class="ref-item" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">
+                <div class="ref-item-title">📑 ${escapeHtml(work.display_name || '제목 없음')}</div>
+                <div class="ref-item-meta">저자: ${escapeHtml(authors || '미상')} · ${year}년 · 피인용 ${cites.toLocaleString()}회 ↗</div>
+              </a>
+            `;
+          }).join('');
+        } else if (paperRes.status === 'fulfilled') {
+          anyOnlineSuccess = true;
+          paperCount.textContent = '0건';
+          paperBox.innerHTML = `<div class="loading-shimmer">영문 학술 키워드(예: Deadlock, Normalization)로 검색하면 관련 논문을 더 많이 찾을 수 있습니다.</div>`;
+        } else {
+          paperBox.innerHTML = `<div class="loading-shimmer">OpenAlex API 연결 실패 (오프라인 상태). 아래 Google 학술검색 바로가기를 이용해 주세요.</div>`;
+        }
+
+        if (anyOnlineSuccess) {
+          statusBadge.innerHTML = '<span class="pulse-dot"></span>실시간 API 연동됨';
+          statusBadge.style.background = 'var(--safe-soft)';
+          statusBadge.style.color = 'var(--safe)';
+        } else {
+          statusBadge.innerHTML = '⚠️ 오프라인 폴백 모드';
+          statusBadge.style.background = 'var(--caution-soft)';
+          statusBadge.style.color = 'var(--caution)';
+        }
+      }
+
+      function renderQuickLinks(query) {
+        const q = encodeURIComponent(query);
+        const links = [
+          { name: '🎓 Google Scholar', url: `https://scholar.google.com/scholar?q=${q}` },
+          { name: '▶️ YouTube 강의', url: `https://www.youtube.com/results?search_query=${encodeURIComponent(query + ' 강의 요약')}` },
+          { name: '🏛️ KOCW 대학강의', url: `http://www.kocw.net/home/search/search.do?query=${q}` },
+          { name: '📚 RISS 학술검색', url: `https://www.riss.kr/search/Search.do?query=${q}` }
+        ];
+
+        document.getElementById('quickLinksContainer').innerHTML = links.map(l => `
+          <a class="ext-link-btn" href="${l.url}" target="_blank" rel="noopener noreferrer">
+            <span>${l.name}</span><span>↗</span>
+          </a>
+        `).join('');
+      }
+
+      function renderAIStrategy(task, keyword) {
+        const container = document.getElementById('aiStrategyContainer');
+        const metrics = calcBurnoutMetrics(getAnalyzedTasks(), state.fatigue);
+        const isDefense = metrics.tier.isDefense || state.minDefenseOverride;
+
+        const steps = [];
+        if (isDefense || task.dreadLevel === '매우 막막함') {
+          steps.push(`<b>1단계 (심리적 장벽 깨기 · 10분):</b> 전체를 다 하려 하지 말고 "${escapeHtml(keyword)}" 핵심 정의 3줄만 메모장에 적어보세요.`);
+          steps.push(`<b>2단계 (최소 방어선 확보 · ${task.defenseMinutes}분):</b> 배점 비중(${task.weight}%) 중 점수를 가장 확실히 챙길 수 있는 핵심 목차/기출 유형만 우선 공략합니다.`);
+          steps.push(`<b>3단계 (강제 휴식):</b> 25분 타이머 종료 시 5분간 반드시 자리에서 일어나 스트레칭하세요.`);
+        } else if (task.dreadLevel === '보통') {
+          steps.push(`<b>1단계 (자료 스캔 · 15분):</b> 아래 Wikipedia 요약과 YouTube 강의를 통해 큰 흐름을 먼저 파악하세요.`);
+          steps.push(`<b>2단계 (집중 블록 · ${task.effectiveMinutes}분):</b> ${task.pomodoros}회 뽀모도로 블록으로 나누어 핵심 과제를 완수합니다.`);
+        } else {
+          steps.push(`<b>1단계 (고속 완료 · ${task.effectiveMinutes}분):</b> 방향이 잡혀 있으므로 1~2개의 집중 세션으로 빠르게 끝내고 심리적 여유를 확보하세요.`);
+          steps.push(`<b>2단계 (퀄리티 점검):</b> 제출 전 요구사항 체크리스트와 참고문헌 형식을 최종 확인합니다.`);
+        }
+
+        const promptText = `나는 대학생이고 "${task.title}"(${task.subjectType}, 배점 ${task.weight}%, 마감 ${formatDDay(task.dDay)})을 준비 중이야. 현재 막막함 정도는 "${task.dreadLevel}"이고 피로도는 ${state.fatigue}/10이야. ${isDefense ? '번아웃을 막기 위한 최소 방어선 기준의 ' : ''}30분 안에 바로 시작할 수 있는 핵심 개념 정리와 단계별 체크리스트를 만들어줘.`;
+
+        container.innerHTML = `
+          <h4>🤖 AI 맞춤 공략 전략 ${isDefense ? '<span class="tag tag-dread-high">방어선 적용</span>' : ''}</h4>
+          <ol class="strategy-steps">${steps.map(s => `<li>${s}</li>`).join('')}</ol>
+          <div class="prompt-box">
+            <span id="aiPromptPreview">${escapeHtml(promptText)}</span>
+            <button id="copyPromptBtn" class="btn btn-sm" type="button" style="flex-shrink:0;">📋 복사</button>
+          </div>
+        `;
+
+        document.getElementById('copyPromptBtn').addEventListener('click', () => {
+          navigator.clipboard?.writeText(promptText).then(() => {
+            showToast('AI 학습 프롬프트가 클립보드에 복사되었습니다!');
+          }).catch(() => {
+            showToast('복사에 실패했습니다. 텍스트를 직접 선택해 복사해 주세요.');
+          });
+        });
+      }
+
+      /* ========================
+         6. Pomodoro Timer Engine
+      ======================== */
+      function updateTimerUI() {
+        const mins = String(Math.floor(pomo.secondsLeft / 60)).padStart(2, '0');
+        const secs = String(pomo.secondsLeft % 60).padStart(2, '0');
+        document.getElementById('pomoTimerText').textContent = `${mins}:${secs}`;
+
+        const tag = document.getElementById('pomoModeTag');
+        const switchBtn = document.getElementById('pomoSwitchModeBtn');
+        if (pomo.mode === 'focus') {
+          tag.textContent = '집중 모드 · 25분';
+          tag.className = 'pomo-mode-tag';
+          switchBtn.textContent = '☕ 5분 휴식 전환';
+        } else {
+          tag.textContent = '강제 휴식 모드 · 5분';
+          tag.className = 'pomo-mode-tag rest';
+          switchBtn.textContent = '🔥 25분 집중 전환';
+        }
+      }
+
+      function playChime() {
+        if (!pomo.soundOn) return;
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(660, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.18);
+          gain.gain.setValueAtTime(0.15, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.45);
+        } catch (e) { /* audio blocked */ }
+      }
+
+      function startTimer() {
+        if (pomo.running) return;
+        pomo.running = true;
+        pomo.intervalId = setInterval(() => {
+          if (pomo.secondsLeft > 0) {
+            pomo.secondsLeft -= 1;
+            updateTimerUI();
+          } else {
+            pauseTimer();
+            playChime();
+            if (pomo.mode === 'focus') {
+              pomo.mode = 'rest';
+              pomo.secondsLeft = 5 * 60;
+              showToast('25분 집중 완료! 번아웃 예방을 위해 5분간 강제 휴식을 시작하세요.');
+            } else {
+              pomo.mode = 'focus';
+              pomo.secondsLeft = 25 * 60;
+              showToast('5분 휴식 완료! 다음 집중 세션을 시작할 준비가 되었습니다.');
+            }
+            updateTimerUI();
+          }
+        }, 1000);
+      }
+
+      function pauseTimer() {
+        pomo.running = false;
+        if (pomo.intervalId) {
+          clearInterval(pomo.intervalId);
+          pomo.intervalId = null;
+        }
+      }
+
+      function resetTimer(mode = pomo.mode) {
+        pauseTimer();
+        pomo.mode = mode;
+        pomo.secondsLeft = mode === 'focus' ? 25 * 60 : 5 * 60;
+        updateTimerUI();
+      }
+
+      /* ========================
+         7. Main Render Pipeline
+      ======================== */
+      function getAnalyzedTasks() {
+        // First calculate baseline risk without override to decide automatic Burnout Defense activation
+        const baseAnalyzed = state.tasks.map(t => analyzeTask(t, false));
+        const baseBurnout = calcBurnoutMetrics(baseAnalyzed, state.fatigue);
+        const defenseActive = baseBurnout.tier.isDefense || state.minDefenseOverride;
+
+        return state.tasks
+          .map(t => analyzeTask(t, defenseActive))
+          .sort((a, b) => {
+            if (a.completed !== b.completed) return a.completed ? 1 : -1;
+            return b.priorityScore - a.priorityScore;
+          });
+      }
+
+      function renderAll() {
+        const analyzed = getAnalyzedTasks();
+        const metrics = calcBurnoutMetrics(analyzed, state.fatigue);
+        const autoDefense = metrics.tier.isDefense;
+        const effectiveDefense = autoDefense || state.minDefenseOverride;
+
+        // 1. Top Pill & Gauge
+        const topPill = document.getElementById('topStatusPill');
+        topPill.textContent = `번아웃 위험 ${metrics.risk}% (${metrics.tier.label})`;
+        topPill.style.background = metrics.tier.soft;
+        topPill.style.color = metrics.tier.color;
+
+        const gradeBadge = document.getElementById('burnoutGradeBadge');
+        gradeBadge.textContent = metrics.tier.label;
+        gradeBadge.style.background = metrics.tier.soft;
+        gradeBadge.style.color = metrics.tier.color;
+
+        document.getElementById('burnoutPercentText').textContent = `${metrics.risk}%`;
+        document.getElementById('burnoutPercentText').style.color = metrics.tier.color;
+        document.getElementById('burnoutTierText').textContent = metrics.tier.label;
+        document.getElementById('burnoutTierText').style.color = metrics.tier.color;
+
+        const arc = document.getElementById('gaugeArc');
+        const maxLen = 230;
+        arc.style.strokeDashoffset = String(maxLen - (maxLen * metrics.risk) / 100);
+        arc.style.stroke = metrics.tier.color;
+
+        document.getElementById('statActiveCount').textContent = `${metrics.activeCount}건`;
+        document.getElementById('statTotalHours').textContent = metrics.totalMinutes >= 60
+          ? `${Math.floor(metrics.totalMinutes / 60)}시간 ${metrics.totalMinutes % 60}분`
+          : `${metrics.totalMinutes}분`;
+        document.getElementById('statAvgDread').textContent = `${metrics.avgDread}점`;
+
+        document.getElementById('fatigueSlider').value = String(state.fatigue);
+        document.getElementById('fatigueValueBadge').textContent = `${state.fatigue} / 10점`;
+
+        // 2. Burnout Defense Banner
+        const banner = document.getElementById('defenseBanner');
+        const defIcon = document.getElementById('defenseIcon');
+        const defTitle = document.getElementById('defenseTitle');
+        const defDesc = document.getElementById('defenseDesc');
+        const toggleMinBtn = document.getElementById('toggleMinDefenseBtn');
+
+        if (autoDefense) {
+          banner.classList.add('active');
+          defIcon.textContent = '🚨';
+          defTitle.innerHTML = `번아웃 방어 모드 자동 발동! <span class="tag tag-dread-high">위험도 ${metrics.risk}% (70% 이상)</span>`;
+          defDesc.textContent = '무리한 밤샘은 학습 효율을 급감시킵니다. AI가 현실적인 최소 방어선(핵심 배점 집중)으로 목표를 하향 조정하고 강제 휴식(25분+5분)을 권장합니다.';
+        } else if (state.minDefenseOverride) {
+          banner.classList.add('active');
+          defIcon.textContent = '🛡️';
+          defTitle.innerHTML = `최소 방어선 모드 수동 활성화 <span class="tag tag-dread-mid">위험도 ${metrics.risk}%</span>`;
+          defDesc.textContent = '사용자의 요청으로 현실적 목표 하향 조정(최소 방어선)이 적용되었습니다.';
+        } else {
+          banner.classList.remove('active');
+          defIcon.textContent = '🛡️';
+          defTitle.textContent = `안정적 학업 페이스 유지 중 (${metrics.tier.label} · ${metrics.risk}%)`;
+          defDesc.textContent = '번아웃 위험 지수가 70% 이상으로 올라가면 AI가 자동으로 방어 모드를 가동해 최소 방어선과 강제 휴식을 제안합니다.';
+        }
+
+        toggleMinBtn.textContent = effectiveDefense ? '🎯 최소 방어선 모드: ON' : '🎯 최소 방어선 모드: OFF';
+        toggleMinBtn.className = effectiveDefense ? 'btn btn-danger' : 'btn';
+
+        // 3. Priority Visualization Chart
+        renderPriorityChart(analyzed);
+
+        // 4. Pomodoro Schedule
+        renderPomodoroSchedule(analyzed);
+
+        // 5. Task List
+        renderTaskList(analyzed, effectiveDefense);
+
+        // 6. Selected Task Linked to Online Reference Panel
+        const activeTasks = analyzed.filter(t => !t.completed);
+        let selected = analyzed.find(t => t.id === state.selectedTaskId);
+        if (!selected && activeTasks.length > 0) {
+          selected = activeTasks[0];
+          state.selectedTaskId = selected.id;
+        }
+        updateLinkedTaskDisplay(selected);
+      }
+
+      function renderPriorityChart(analyzed) {
+        const container = document.getElementById('priorityChartContainer');
+        const active = analyzed.filter(t => !t.completed);
+
+        if (active.length === 0) {
+          container.innerHTML = '<div class="empty-state" style="padding:20px;">진행 중인 과제가 없습니다.</div>';
+          return;
+        }
+
+        container.innerHTML = active.map((t, idx) => {
+          const uW = (t.urgency * 0.45).toFixed(1);
+          const iW = (t.impact * 0.35).toFixed(1);
+          const fW = (t.friction * 0.20).toFixed(1);
+          return `
+            <div class="chart-row">
+              <div class="chart-row-head">
+                <span class="chart-row-title">${idx + 1}순위 · ${escapeHtml(t.title)}</span>
+                <span style="color:var(--primary); font-weight:800;">${t.priorityScore}점</span>
+              </div>
+              <div class="bar-track" title="긴급도 기여 ${uW} + 영향력 기여 ${iW} + 막막함 기여 ${fW}">
+                <div class="bar-seg-urgency" style="width:${uW}%"></div>
+                <div class="bar-seg-impact" style="width:${iW}%"></div>
+                <div class="bar-seg-friction" style="width:${fW}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderPomodoroSchedule(analyzed) {
+        const list = document.getElementById('pomoScheduleList');
+        const active = analyzed.filter(t => !t.completed);
+        if (active.length === 0) {
+          list.innerHTML = '<div style="font-size:12px; color:var(--text-muted);">할 일을 추가하면 뽀모도로 배분표가 생성됩니다.</div>';
+          document.getElementById('pomoActiveTaskLabel').textContent = '대기 중인 작업 없음';
+          return;
+        }
+
+        const topTask = active[0];
+        if (!pomo.linkedTaskId) pomo.linkedTaskId = topTask.id;
+        const linked = active.find(t => t.id === pomo.linkedTaskId) || topTask;
+        document.getElementById('pomoActiveTaskLabel').textContent = `연결됨: ${linked.title}`;
+
+        const slots = [];
+        let sessionNum = 1;
+        for (const t of active.slice(0, 3)) {
+          const count = Math.min(2, t.pomodoros);
+          for (let i = 0; i < count; i++) {
+            slots.push({ type: 'focus', label: `#${sessionNum} 집중 (25분) · ${t.title}` });
+            slots.push({ type: 'break', label: `☕ 강제 휴식 (5분) · 눈 감고 스트레칭` });
+            sessionNum++;
+            if (slots.length >= 6) break;
+          }
+          if (slots.length >= 6) break;
+        }
+
+        list.innerHTML = slots.map(s => `
+          <div class="pomo-slot ${s.type === 'break' ? 'break' : ''}">
+            <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(s.label)}</span>
+          </div>
+        `).join('');
+      }
+
+      function renderTaskList(analyzed, effectiveDefense) {
+        const container = document.getElementById('taskListContainer');
+        const visible = state.hideCompleted ? analyzed.filter(t => !t.completed) : analyzed;
+
+        if (visible.length === 0) {
+          container.innerHTML = '<div class="empty-state">등록된 시험·과제가 없습니다. 위 입력 폼에서 추가하거나 상단 프리셋을 불러와 보세요!</div>';
+          return;
+        }
+
+        let activeRank = 0;
+        container.innerHTML = visible.map(t => {
+          const rank = t.completed ? '완료' : `${++activeRank}순위`;
+          const rankClass = !t.completed && activeRank === 1 ? 'rank-1' : (!t.completed && activeRank === 2 ? 'rank-2' : '');
+          const dreadInfo = DREAD_CONFIG[t.dreadLevel] || DREAD_CONFIG['보통'];
+          const dDayText = formatDDay(t.dDay);
+          const isUrgentDDay = t.dDay <= 2;
+
+          return `
+            <article class="task-card ${t.id === state.selectedTaskId ? 'selected' : ''} ${t.completed ? 'completed' : ''}" data-id="${t.id}">
+              <div class="task-top">
+                <div class="task-title-group">
+                  <span class="rank-badge ${rankClass}">${rank}</span>
+                  <div>
+                    <div class="task-name">${escapeHtml(t.title)}</div>
+                    <div class="task-tags">
+                      <span class="tag">${t.subjectType}</span>
+                      <span class="tag">${t.category} · 배점 ${t.weight}%</span>
+                      <span class="tag tag-dday ${isUrgentDDay ? '' : 'normal'}">${dDayText}</span>
+                      <span class="tag ${dreadInfo.tagClass}">${dreadInfo.emoji} ${t.dreadLevel}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="priority-score-pill">
+                  <div class="priority-score-num">${t.priorityScore}</div>
+                  <div class="priority-score-label">우선순위 점수</div>
+                </div>
+              </div>
+
+              <div class="task-metrics-grid">
+                <div class="metric-cell">
+                  <span>긴급도 지수</span>
+                  <strong>${t.urgency} / 100</strong>
+                </div>
+                <div class="metric-cell">
+                  <span>학점 영향력</span>
+                  <strong>${t.impact} / 100</strong>
+                </div>
+                <div class="metric-cell">
+                  <span>정서 막막함</span>
+                  <strong>${t.friction} / 100</strong>
+                </div>
+                <div class="metric-cell">
+                  <span>권장 투입시간</span>
+                  <strong>${t.effectiveMinutes}분 (${t.pomodoros}뽀모)</strong>
+                </div>
+              </div>
+
+              ${effectiveDefense && !t.completed ? `
+                <div class="defense-tip-inline">
+                  🛡️ <b>최소 방어선 제안:</b> 완벽주의를 내려놓고 원래 권장(${t.recommendedMinutes}분) 대신 <b>${t.defenseMinutes}분(${Math.max(1, Math.round(t.defenseMinutes / 25))}뽀모도로)</b>만 투입해 핵심 배점 구간을 방어하세요.
+                </div>
+              ` : ''}
+
+              <div class="task-actions">
+                <div class="task-actions-left">
+                  <button class="btn btn-primary btn-sm action-ai" type="button" data-id="${t.id}">🔍 AI 자료/전략 추천</button>
+                  <button class="btn btn-sm action-timer" type="button" data-id="${t.id}">⏱️ 타이머 연결</button>
+                </div>
+                <div class="task-actions-right">
+                  <button class="btn btn-sm action-toggle" type="button" data-id="${t.id}">${t.completed ? '↩ 되돌리기' : '✅ 완료'}</button>
+                  <button class="btn btn-sm action-delete" type="button" data-id="${t.id}">🗑️</button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      let lastFetchedTaskKey = '';
+
+      function updateLinkedTaskDisplay(task) {
+        const ctxEl = document.getElementById('selectedTaskContext');
+        const inputEl = document.getElementById('resourceQueryInput');
+
+        if (!task) {
+          ctxEl.textContent = '선택된 과제 없음';
+          return;
+        }
+
+        ctxEl.textContent = `연동 대상: ${task.title} (${formatDDay(task.dDay)} · ${task.dreadLevel})`;
+        const autoKeyword = extractSearchKeyword(task.title);
+        const key = `${task.id}::${autoKeyword}::${state.fatigue}::${state.minDefenseOverride}`;
+
+        if (lastFetchedTaskKey !== key) {
+          lastFetchedTaskKey = key;
+          inputEl.value = autoKeyword;
+          fetchOnlineResources(autoKeyword, task);
+        }
+      }
+
+      /* ========================
+         8. Utilities & Events
+      ======================== */
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+      }
+
+      function applyTheme(theme) {
+        state.theme = theme;
+        document.documentElement.setAttribute('data-theme', theme);
+        document.getElementById('themeToggleBtn').textContent = theme === 'dark' ? '☀️ 라이트 모드' : '🌙 다크 모드';
+      }
+
+      function bindEvents() {
+        // Default deadline to +3 days
+        document.getElementById('taskDeadline').value = getLocalDateStr(3);
+
+        // Quick date buttons
+        document.querySelectorAll('.chip-btn[data-offset]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const offset = Number(btn.getAttribute('data-offset'));
+            document.getElementById('taskDeadline').value = getLocalDateStr(offset);
+          });
+        });
+
+        // Weight slider label
+        const weightSlider = document.getElementById('taskWeight');
+        weightSlider.addEventListener('input', () => {
+          document.getElementById('weightDisplay').textContent = `${weightSlider.value}%`;
+        });
+
+        // Fatigue slider real-time update
+        document.getElementById('fatigueSlider').addEventListener('input', e => {
+          state.fatigue = Number(e.target.value);
+          saveState();
+          renderAll();
+        });
+
+        // Add task form
+        document.getElementById('taskForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const title = document.getElementById('taskTitle').value.trim();
+          if (!title) return;
+          const subjectType = document.getElementById('taskSubjectType').value;
+          const category = document.getElementById('taskCategory').value;
+          const deadline = document.getElementById('taskDeadline').value;
+          const weight = Number(document.getElementById('taskWeight').value);
+          const dreadLevel = document.querySelector('input[name="dreadLevel"]:checked').value;
+
+          const newTask = {
+            id: 't_' + Date.now(),
+            title,
+            subjectType,
+            category,
+            deadline,
+            weight,
+            dreadLevel,
+            completed: false
+          };
+
+          state.tasks.push(newTask);
+          state.selectedTaskId = newTask.id;
+          saveState();
+          renderAll();
+          document.getElementById('taskTitle').value = '';
+          showToast(`"${title}" 우선순위가 자동 계산되어 추가되었습니다!`);
+        });
+
+        // Task list delegation
+        document.getElementById('taskListContainer').addEventListener('click', e => {
+          const btn = e.target.closest('button');
+          const card = e.target.closest('.task-card');
+          if (!card) return;
+          const id = card.getAttribute('data-id');
+
+          if (btn) {
+            e.stopPropagation();
+            if (btn.classList.contains('action-toggle')) {
+              const t = state.tasks.find(x => x.id === id);
+              if (t) {
+                t.completed = !t.completed;
+                saveState();
+                renderAll();
+                showToast(t.completed ? '완료 처리되었습니다! 번아웃 부하가 감소했어요.' : '진행 중으로 복원되었습니다.');
+              }
+            } else if (btn.classList.contains('action-delete')) {
+              state.tasks = state.tasks.filter(x => x.id !== id);
+              if (state.selectedTaskId === id) state.selectedTaskId = null;
+              saveState();
+              renderAll();
+              showToast('항목이 삭제되었습니다.');
+            } else if (btn.classList.contains('action-timer')) {
+              const t = state.tasks.find(x => x.id === id);
+              if (t) {
+                pomo.linkedTaskId = t.id;
+                resetTimer('focus');
+                startTimer();
+                renderAll();
+                showToast(`"${t.title}" 25분 집중 타이머가 시작되었습니다!`);
+              }
+            } else if (btn.classList.contains('action-ai')) {
+              state.selectedTaskId = id;
+              lastFetchedTaskKey = ''; // force live refresh
+              saveState();
+              renderAll();
+              document.querySelector('.ai-panel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+            return;
+          }
+
+          // Clicking card selects it for AI panel
+          state.selectedTaskId = id;
+          saveState();
+          renderAll();
+        });
+
+        // Hide completed toggle
+        document.getElementById('hideCompletedCheck').addEventListener('change', e => {
+          state.hideCompleted = e.target.checked;
+          saveState();
+          renderAll();
+        });
+
+        // Manual search refresh in AI panel
+        document.getElementById('refreshResourcesBtn').addEventListener('click', () => {
+          const q = document.getElementById('resourceQueryInput').value.trim();
+          const analyzed = getAnalyzedTasks();
+          const selected = analyzed.find(t => t.id === state.selectedTaskId) || analyzed[0];
+          if (q) fetchOnlineResources(q, selected);
+        });
+
+        document.getElementById('resourceQueryInput').addEventListener('keydown', e => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            document.getElementById('refreshResourcesBtn').click();
+          }
+        });
+
+        // Defense Banner Controls
+        document.getElementById('toggleMinDefenseBtn').addEventListener('click', () => {
+          state.minDefenseOverride = !state.minDefenseOverride;
+          saveState();
+          renderAll();
+          showToast(state.minDefenseOverride ? '최소 방어선 모드가 활성화되었습니다.' : '최소 방어선 수동 모드가 해제되었습니다.');
+        });
+
+        document.getElementById('quickRestBtn').addEventListener('click', () => {
+          resetTimer('rest');
+          startTimer();
+          showToast('5분 강제 뇌 휴식 타이머가 시작되었습니다. 물 한 잔 마시고 눈을 쉬어주세요!');
+        });
+
+        // Pomodoro Controls
+        document.getElementById('pomoStartBtn').addEventListener('click', startTimer);
+        document.getElementById('pomoPauseBtn').addEventListener('click', pauseTimer);
+        document.getElementById('pomoResetBtn').addEventListener('click', () => resetTimer(pomo.mode));
+        document.getElementById('pomoSwitchModeBtn').addEventListener('click', () => {
+          resetTimer(pomo.mode === 'focus' ? 'rest' : 'focus');
+        });
+        document.getElementById('soundToggleBtn').addEventListener('click', e => {
+          pomo.soundOn = !pomo.soundOn;
+          e.target.textContent = pomo.soundOn ? '🔔 소리 ON' : '🔕 소리 OFF';
+        });
+
+        // Preset selector
+        document.getElementById('presetSelect').addEventListener('change', e => {
+          const val = e.target.value;
+          if (!val) return;
+          const preset = buildPreset(val);
+          state.fatigue = preset.fatigue;
+          state.minDefenseOverride = preset.minDefenseOverride;
+          state.tasks = preset.tasks;
+          state.selectedTaskId = preset.tasks[0]?.id || null;
+          lastFetchedTaskKey = '';
+          saveState();
+          renderAll();
+          e.target.value = '';
+          showToast('선택한 시나리오가 적용되었습니다!');
+        });
+
+        // Theme toggle
+        document.getElementById('themeToggleBtn').addEventListener('click', () => {
+          applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+          saveState();
+        });
+
+        // Formula modal
+        const modal = document.getElementById('formulaModal');
+        document.getElementById('openFormulaBtn').addEventListener('click', () => modal.classList.add('open'));
+        document.getElementById('closeFormulaBtn').addEventListener('click', () => modal.classList.remove('open'));
+        modal.addEventListener('click', e => {
+          if (e.target === modal) modal.classList.remove('open');
+        });
+      }
+
+      /* ========================
+         9. Init
+      ======================== */
+      loadState();
+      applyTheme(state.theme || 'light');
+      document.getElementById('hideCompletedCheck').checked = Boolean(state.hideCompleted);
+      bindEvents();
+      updateTimerUI();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
